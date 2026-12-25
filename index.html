@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinalTekrarDB — Etkileşimli SQL Çalışma &amp; Boşluk Doldurma Sınavı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">SQL</div>
+        <div>
+          <h1 class="brand-title">FinalTekrarDB</h1>
+          <p class="brand-subtitle">Etkileşimli PDF Çalışma &amp; Boşluk Doldurma Sınavı</p>
+        </div>
+      </div>
+
+      <nav class="mode-nav" role="tablist" aria-label="Çalışma Modları">
+        <button class="mode-tab is-active" data-mode="pdf" role="tab" aria-selected="true">
+          Ders Notları (PDF)
+        </button>
+        <button class="mode-tab" data-mode="practice" role="tab" aria-selected="false">
+          Boşluk Doldurma Pratiği
+        </button>
+        <button class="mode-tab" data-mode="exam" role="tab" aria-selected="false">
+          Boşluk Doldurma Sınavı
+        </button>
+        <button class="mode-tab" data-mode="schema" role="tab" aria-selected="false">
+          Veritabanı Şeması
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="progress-pill" id="globalProgressPill" title="Tamamlanan PDF sorusu ve boşluk doldurma alıştırması">
+          <span id="pdfProgressText">0 / 25</span>
+          <span class="dot">•</span>
+          <span id="blankProgressText">0 / 37</span>
+        </div>
+        <button class="btn-icon" id="schemaDrawerToggle" title="Tablo Şemasını Aç (Çözüm yaparken hızlı referans)">
+          <span>Şema</span>
+        </button>
+        <button class="btn-icon" id="themeToggle" title="Açık / Koyu Tema Değiştir" aria-label="Tema değiştir">
+          <span id="themeIcon">☾</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== MODE 1: DERS NOTLARI (PDF BİREBİR) ==================== -->
+    <section id="view-pdf" class="view is-active">
+      <div class="pdf-layout">
+        <aside class="pdf-sidebar" id="pdfSidebar">
+          <div class="sidebar-card">
+            <h2 class="sidebar-title">Bölümler</h2>
+            <nav class="section-nav" id="sectionNav"></nav>
+
+            <div class="sidebar-divider"></div>
+
+            <label class="sidebar-label" for="pdfSearchInput">Soru Ara</label>
+            <input
+              type="search"
+              id="pdfSearchInput"
+              class="text-input"
+              placeholder="Ör: OUTPUT, INCLUDE, DEADLOCK..."
+            />
+
+            <div class="sidebar-label mt-12">Zorluk Filtresi</div>
+            <div class="chip-group" id="pdfDiffFilter">
+              <button class="chip is-active" data-diff="ALL">Tümü</button>
+              <button class="chip" data-diff="KOLAY">Kolay</button>
+              <button class="chip" data-diff="ORTA">Orta</button>
+              <button class="chip" data-diff="ZOR">Zor</button>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-btn-stack">
+              <button class="btn btn-secondary btn-sm" id="expandAllSolutionsBtn">
+                Tüm Çözümleri Aç
+              </button>
+              <button class="btn btn-outline btn-sm" id="collapseAllSolutionsBtn">
+                Tüm Çözümleri Gizle
+              </button>
+              <button class="btn btn-ghost-danger btn-sm" id="resetProgressBtn">
+                İlerlemeyi Sıfırla
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="pdf-content" id="pdfContent"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 2: BOŞLUK DOLDURMA PRATİĞİ ==================== -->
+    <section id="view-practice" class="view">
+      <div class="practice-toolbar card">
+        <div class="toolbar-row">
+          <div class="chip-group" id="practiceSourceFilter">
+            <button class="chip is-active" data-source="ALL">Tümü</button>
+            <button class="chip" data-source="pdf-code">PDF Kod</button>
+            <button class="chip" data-source="pdf-theory">PDF Teorik</button>
+            <button class="chip" data-source="pdf-setup">Kurulum</button>
+            <button class="chip" data-source="extra">Ekstra Final</button>
+          </div>
+          <div class="toolbar-right">
+            <button class="chip" id="practiceUnsolvedOnlyBtn" title="Sadece henüz %100 çözülmemiş soruları göster">
+              Sadece Çözülmemişler
+            </button>
+            <div class="segmented" id="practiceDensityToggle" title="Boşluk yoğunluğu">
+              <button class="seg-btn is-active" data-density="normal">Normal</button>
+              <button class="seg-btn" data-density="hard">Zor</button>
+            </div>
+            <button class="btn btn-outline btn-sm" id="toggleWordBankBtn">
+              Kelime Bankası: Açık
+            </button>
+            <div class="segmented" id="practiceViewMode">
+              <button class="seg-btn is-active" data-view="single">Tek Tek</button>
+              <button class="seg-btn" data-view="list">Liste</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar-row mt-10">
+          <div class="chip-group" id="practiceTopicFilter">
+            <button class="chip is-active" data-topic="ALL">Tüm Konular</button>
+            <button class="chip" data-topic="SETUP">0 • Kurulum</button>
+            <button class="chip" data-topic="SP">1 • SP</button>
+            <button class="chip" data-topic="UDF">2 • UDF</button>
+            <button class="chip" data-topic="IDX">3 • Index</button>
+            <button class="chip" data-topic="TRG">4 • Trigger</button>
+            <button class="chip" data-topic="TRN">5 • Transaction</button>
+          </div>
+          <div class="chip-group" id="practiceDiffFilter">
+            <button class="chip is-active" data-diff="ALL">Tüm Zorluk</button>
+            <button class="chip" data-diff="KOLAY">Kolay</button>
+            <button class="chip" data-diff="ORTA">Orta</button>
+            <button class="chip" data-diff="ZOR">Zor</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="practiceContainer"></div>
+    </section>
+
+    <!-- ==================== MODE 3: BOŞLUK DOLDURMA SINAVI ==================== -->
+    <section id="view-exam" class="view">
+      <div id="examContainer"></div>
+    </section>
+
+    <!-- ==================== MODE 4: VERİTABANI ŞEMASI ==================== -->
+    <section id="view-schema" class="view">
+      <div id="schemaContainer"></div>
+    </section>
+  </main>
+
+  <!-- Slide-over Schema Reference Drawer -->
+  <div class="drawer-backdrop" id="schemaBackdrop"></div>
+  <aside class="schema-drawer" id="schemaDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h3>FinalTekrarDB Tablo Şeması</h3>
+        <p>Boşluk doldururken kolon ve kısıt adlarına hızlı bakış</p>
+      </div>
+      <button class="btn-icon" id="schemaDrawerClose" aria-label="Kapat">✕</button>
+    </div>
+    <div class="drawer-body" id="schemaDrawerBody"></div>
+  </aside>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data-pdf.js"></script>
+  <script src="data-blanks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
