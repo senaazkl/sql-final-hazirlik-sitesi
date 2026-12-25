@@ -283,12 +283,20 @@
   }
 
   function updateSourceChipCounts() {
-    const counts = { ALL: window.BLANK_EXERCISES.length, "pdf-code": 0, "pdf-theory": 0, "pdf-setup": 0, extra: 0 };
+    const counts = {
+      ALL: window.BLANK_EXERCISES.length,
+      "orta-focus": 0,
+      "pdf-code": 0,
+      "pdf-theory": 0,
+      "pdf-setup": 0,
+      extra: 0
+    };
     window.BLANK_EXERCISES.forEach((ex) => {
       if (counts[ex.source] !== undefined) counts[ex.source] += 1;
     });
     const labels = {
       ALL: "Tümü",
+      "orta-focus": "PDF Orta Odak",
       "pdf-code": "PDF Kod",
       "pdf-theory": "PDF Teorik",
       "pdf-setup": "Kurulum",
@@ -303,6 +311,12 @@
   }
 
   const FINAL_PRESETS = [
+    {
+      id: "orta-final",
+      title: "PDF Orta Seviye Odaklı Final",
+      meta: "Sadece ORTA Sorular (PDF + 15 Orta Odak) • 15 Soru • 30 dk • Kelime Bankası Kapalı",
+      config: { source: "orta-only", kind: "all", count: "15", density: "normal", minutes: 30, wordBank: false }
+    },
     {
       id: "real-final",
       title: "Gerçek Final Simülasyonu",
@@ -787,6 +801,7 @@
 
     // Kaynak etiketleri
     const sourceLabelMap = {
+      "orta-focus": "PDF Orta Odak",
       "pdf-code": "PDF Kod",
       "pdf-theory": "PDF Teorik",
       "pdf-setup": "PDF Kurulum",
@@ -944,7 +959,8 @@
     let pool = customList;
     if (!pool) {
       pool = window.BLANK_EXERCISES.filter((ex) => {
-        if (cfg.source === "pdf" && ex.source === "extra") return false;
+        if (cfg.source === "orta-only" && ex.difficulty !== "ORTA") return false;
+        if (cfg.source === "pdf" && (ex.source === "extra" || ex.source === "orta-focus")) return false;
         if (cfg.source === "extra" && ex.source !== "extra") return false;
         if (cfg.kind === "code" && ex.kind !== "code") return false;
         return true;
@@ -1105,7 +1121,8 @@
             <div class="exam-field">
               <label for="exCfgSource">Soru Kaynağı</label>
               <select id="exCfgSource" class="select-input">
-                <option value="mixed" ${c.source === "mixed" ? "selected" : ""}>Karma (PDF + Ekstra Final)</option>
+                <option value="mixed" ${c.source === "mixed" ? "selected" : ""}>Karma (Tüm Sorular)</option>
+                <option value="orta-only" ${c.source === "orta-only" ? "selected" : ""}>Sadece ORTA Seviye (PDF + Orta Odak)</option>
                 <option value="pdf" ${c.source === "pdf" ? "selected" : ""}>Sadece PDF Soruları</option>
                 <option value="extra" ${c.source === "extra" ? "selected" : ""}>Sadece Ekstra Final Soruları (${extraCount})</option>
               </select>

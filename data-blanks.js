@@ -1,9 +1,10 @@
 /* =====================================================================
- * FinalTekrarDB — Boşluk Doldurma Alıştırma ve Sınav Veri Seti (47 Soru)
+ * FinalTekrarDB — Boşluk Doldurma Alıştırma ve Sınav Veri Seti (62 Soru)
  *   - 13 PDF Kod Sorusu (source: "pdf-code", refId matches PDF question ID)
  *   - 12 PDF Teorik Sorusu (source: "pdf-theory", refId matches PDF question ID)
  *   -  2 PDF Kurulum Scripti (source: "pdf-setup")
  *   - 20 Ekstra Final Sınavı Sorusu (source: "extra")
+ *   - 15 PDF Orta Odak Sorusu (source: "orta-focus")
  * ===================================================================== */
 
 window.BLANK_EXERCISES = [
@@ -2856,6 +2857,967 @@ END CATCH;`,
         display: "1205",
         answers: ["1205", "Hata 1205", "Error 1205"],
         hint: "SQL Server'da Deadlock kurbanı (victim) için dönen hata numarası.",
+        level: "normal"
+      }
+    }
+  },
+
+  /* ======================= PDF ORTA ODAK SORULARI (15) ======================= */
+  {
+    id: "ORTA-1",
+    source: "orta-focus",
+    topic: "SP",
+    topicLabel: "1 • Stored Procedure",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 1 (SP-3 Benzeri): Opsiyonel Şehir ve Min Bakiye Filtreleme",
+    promptHtml:
+      "Opsiyonel <code>@Sehir</code> ve <code>@MinBakiye</code> parametreleri alarak müşterileri filtreleyen (NULL gönderilirse o filtreyi atlayan) <code>dbo.usp_MusteriAra</code> yordamını tamamlayınız.",
+    template: `CREATE OR ALTER PROCEDURE dbo.usp_MusteriAra
+    @Sehir NVARCHAR(50) {{b1}},
+    @MinBakiye DECIMAL(12,2) {{b2}}
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT MusteriID, Ad, Soyad, Sehir, Bakiye
+    FROM dbo.Musteriler
+    WHERE (@Sehir {{b3}} OR Sehir = @Sehir)
+      AND (@MinBakiye IS NULL {{b4}} Bakiye {{b5}} @MinBakiye)
+    ORDER BY Bakiye {{b6}};
+END;
+GO
+
+{{b7}} dbo.usp_MusteriAra @Sehir = {{b8}};`,
+    blanks: {
+      b1: {
+        display: "= NULL",
+        answers: ["= NULL"],
+        hint: "@Sehir parametresi çağrıda gönderilmezse NULL alması için varsayılan değer atanır.",
+        level: "normal"
+      },
+      b2: {
+        display: "= NULL",
+        answers: ["= NULL"],
+        hint: "@MinBakiye parametresi de opsiyoneldir; varsayılan değer = NULL yapılır.",
+        level: "hard"
+      },
+      b3: {
+        display: "IS NULL",
+        answers: ["IS NULL"],
+        hint: "SQL'de NULL kontrolü '=' ile değil IS NULL ile yapılır.",
+        level: "normal"
+      },
+      b4: {
+        display: "OR",
+        answers: ["OR"],
+        hint: "Parametre NULL ise veya koşul sağlanıyorsa satırı geçirmek için OR kullanılır.",
+        level: "normal"
+      },
+      b5: {
+        display: ">=",
+        answers: [">="],
+        hint: "Minimum bakiye koşulu olduğu için Bakiye, @MinBakiye değerine büyük veya eşit olmalıdır.",
+        level: "hard"
+      },
+      b6: {
+        display: "DESC",
+        answers: ["DESC"],
+        hint: "En yüksek bakiyeli müşterileri en üstte göstermek için azalan sıralama yapılır.",
+        level: "normal"
+      },
+      b7: {
+        display: "EXEC",
+        answers: ["EXEC", "EXECUTE"],
+        hint: "Stored Procedure çağırma komutu.",
+        level: "normal"
+      },
+      b8: {
+        display: "N'İstanbul'",
+        answers: ["N'İstanbul'", "'İstanbul'", "N'Istanbul'"],
+        hint: "Unicode Türkçe şehir adı N'...' formatında yazılır.",
+        level: "normal"
+      }
+    }
+  },
+  {
+    id: "ORTA-2",
+    source: "orta-focus",
+    topic: "SP",
+    topicLabel: "1 • Stored Procedure",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 2 (SP-3 Benzeri): Opsiyonel Parametreli Sipariş Arama",
+    promptHtml:
+      "Opsiyonel <code>@MusteriID</code> ve <code>@MinKargo</code> parametreleriyle <code>dbo.Siparisler</code> tablosunu müşteri adıyla birleştirerek listeleyen <code>dbo.usp_SiparisAra</code> prosedürünü tamamlayınız.",
+    template: `CREATE OR ALTER PROCEDURE dbo.usp_SiparisAra
+    @MusteriID INT {{b1}},
+    @MinKargo DECIMAL(8,2) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT s.SiparisID, m.Ad, m.Soyad, s.KargoUcreti, s.Durum
+    FROM dbo.Siparisler s
+    {{b2}} dbo.Musteriler m {{b3}} s.MusteriID = m.MusteriID
+    WHERE (@MusteriID {{b4}} OR s.MusteriID = @MusteriID)
+      AND (@MinKargo IS NULL OR s.KargoUcreti {{b5}} @MinKargo)
+    ORDER BY s.SiparisTarihi {{b6}};
+END;
+GO
+
+EXEC dbo.usp_SiparisAra {{b7}};`,
+    blanks: {
+      b1: {
+        display: "= NULL",
+        answers: ["= NULL"],
+        hint: "Parametreyi opsiyonel hale getirmek için varsayılan NULL değeri verilir.",
+        level: "normal"
+      },
+      b2: {
+        display: "INNER JOIN",
+        answers: ["INNER JOIN", "JOIN"],
+        hint: "Siparişleri müşteri ad/soyad bilgisiyle birleştirmek için kullanılır.",
+        level: "normal"
+      },
+      b3: {
+        display: "ON",
+        answers: ["ON"],
+        hint: "JOIN koşulunu belirten anahtar kelimedir.",
+        level: "hard"
+      },
+      b4: {
+        display: "IS NULL",
+        answers: ["IS NULL"],
+        hint: "NULL karşılaştırması daima IS NULL ile yapılır.",
+        level: "normal"
+      },
+      b5: {
+        display: ">=",
+        answers: [">="],
+        hint: "Minimum kargo ücreti koşulu için büyük-eşit operatörü kullanılır.",
+        level: "hard"
+      },
+      b6: {
+        display: "DESC",
+        answers: ["DESC"],
+        hint: "En yeni siparişleri üstte göstermek için azalan sıralama seçilir.",
+        level: "normal"
+      },
+      b7: {
+        display: "@MinKargo = 40",
+        answers: ["@MinKargo = 40", "@MinKargo=40", "@MinKargo = 40.00"],
+        hint: "Yalnızca ikinci parametreyi adlandırılmış parametre olarak geçiririz (ör. @MinKargo = 40).",
+        level: "normal"
+      }
+    }
+  },
+  {
+    id: "ORTA-3",
+    source: "orta-focus",
+    topic: "SP",
+    topicLabel: "1 • Stored Procedure",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 3 (SP-4 Benzeri): Kategori Özeti (OUTPUT ile Çoklu Değer)",
+    promptHtml:
+      "<code>OUTPUT</code> parametresi kullanarak bir kategorideki toplam ürün sayısını ve ortalama birim fiyatı dışarı döndüren <code>dbo.usp_KategoriOzet</code> yordamını tamamlayınız.",
+    template: `CREATE OR ALTER PROCEDURE dbo.usp_KategoriOzet
+    @KategoriID INT,
+    @UrunSayisi INT {{b1}},
+    @OrtalamaFiyat DECIMAL(10,2) {{b2}}
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT
+        @UrunSayisi = {{b3}},
+        @OrtalamaFiyat = {{b4}}(AVG(BirimFiyat), 0)
+    FROM dbo.Urunler
+    WHERE KategoriID = @KategoriID;
+END;
+GO
+
+{{b5}} @Sayi INT, @Ort DECIMAL(10,2);
+EXEC dbo.usp_KategoriOzet @KategoriID = 1, @UrunSayisi = @Sayi {{b6}}, @OrtalamaFiyat = @Ort {{b7}};
+SELECT @Sayi AS UrunSayisi, @Ort AS OrtalamaFiyat;`,
+    blanks: {
+      b1: {
+        display: "OUTPUT",
+        answers: ["OUTPUT", "OUT"],
+        hint: "Dışarıya değer döndüren ilk çıkış parametresi anahtar kelimesi.",
+        level: "normal"
+      },
+      b2: {
+        display: "OUTPUT",
+        answers: ["OUTPUT", "OUT"],
+        hint: "İkinci çıkış parametresi için de OUTPUT zorunludur.",
+        level: "hard"
+      },
+      b3: {
+        display: "COUNT(*)",
+        answers: ["COUNT(*)"],
+        hint: "Kategorideki toplam ürün satır sayısını hesaplar.",
+        level: "normal"
+      },
+      b4: {
+        display: "ISNULL",
+        answers: ["ISNULL", "COALESCE"],
+        hint: "Kategoride hiç ürün yoksa AVG NULL döner; bunu 0 yapar.",
+        level: "normal"
+      },
+      b5: {
+        display: "DECLARE",
+        answers: ["DECLARE"],
+        hint: "OUTPUT değerlerini tutacak yerel değişkenleri tanımlama komutu.",
+        level: "normal"
+      },
+      b6: {
+        display: "OUTPUT",
+        answers: ["OUTPUT", "OUT"],
+        hint: "EXEC çağrısında OUTPUT yazılmazsa @Sayi NULL kalır!",
+        level: "normal"
+      },
+      b7: {
+        display: "OUTPUT",
+        answers: ["OUTPUT", "OUT"],
+        hint: "Her çıkış parametresi çağrıda da OUTPUT ile işaretlenmelidir.",
+        level: "hard"
+      }
+    }
+  },
+  {
+    id: "ORTA-4",
+    source: "orta-focus",
+    topic: "SP",
+    topicLabel: "1 • Stored Procedure",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 4 (SP-4 Benzeri): Ürün Satış Özeti (OUTPUT)",
+    promptHtml:
+      "<code>dbo.SiparisDetay</code> üzerinden bir ürünün toplam satılan adedini ve toplam cirosunu <code>OUTPUT</code> ile döndüren <code>dbo.usp_UrunSatisOzet</code> yordamını tamamlayınız.",
+    template: `CREATE OR ALTER PROCEDURE dbo.usp_UrunSatisOzet
+    @UrunID INT,
+    @ToplamAdet INT {{b1}},
+    @ToplamCiro DECIMAL(14,2) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT
+        @ToplamAdet = {{b2}}(SUM(Adet), 0),
+        @ToplamCiro = ISNULL({{b3}}(Adet * BirimFiyat), 0)
+    FROM dbo.SiparisDetay
+    {{b4}} UrunID = @UrunID;
+END;
+GO
+
+{{b5}} @Adet INT, @Ciro DECIMAL(14,2);
+EXEC dbo.usp_UrunSatisOzet @UrunID = 1, @ToplamAdet = @Adet {{b6}}, @ToplamCiro = @Ciro {{b7}};
+SELECT @Adet AS ToplamAdet, @Ciro AS ToplamCiro;`,
+    blanks: {
+      b1: {
+        display: "OUTPUT",
+        answers: ["OUTPUT", "OUT"],
+        hint: "Toplam adedi prosedür dışına döndürmek için OUTPUT yazılır.",
+        level: "normal"
+      },
+      b2: {
+        display: "ISNULL",
+        answers: ["ISNULL", "COALESCE"],
+        hint: "Hiç satışı olmayan üründe SUM sonucu NULL olur; ISNULL bunu 0'a çevirir.",
+        level: "normal"
+      },
+      b3: {
+        display: "SUM",
+        answers: ["SUM"],
+        hint: "Satır bazlı (Adet * BirimFiyat) tutarlarını toplamak için kullanılır.",
+        level: "normal"
+      },
+      b4: {
+        display: "WHERE",
+        answers: ["WHERE"],
+        hint: "Sadece belirtilen @UrunID satırlarını filtreler.",
+        level: "hard"
+      },
+      b5: {
+        display: "DECLARE",
+        answers: ["DECLARE"],
+        hint: "Dönen değerleri yakalamak için değişken tanımlama komutu.",
+        level: "normal"
+      },
+      b6: {
+        display: "OUTPUT",
+        answers: ["OUTPUT", "OUT"],
+        hint: "Çağrı anında da OUTPUT belirtilmezse değer değişkene aktarılmaz.",
+        level: "normal"
+      },
+      b7: {
+        display: "OUTPUT",
+        answers: ["OUTPUT", "OUT"],
+        hint: "İkinci çıkış parametresi çağrısında da OUTPUT yazılır.",
+        level: "hard"
+      }
+    }
+  },
+  {
+    id: "ORTA-5",
+    source: "orta-focus",
+    topic: "UDF",
+    topicLabel: "2 • UDF (Fonksiyonlar)",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 5 (UDF-3 Benzeri): Şehre Göre Bakiyeli Müşteriler (ITVF)",
+    promptHtml:
+      "Girilen <code>@Sehir</code> değerine ait bakiyesi 0'dan büyük müşterileri döndüren <code>dbo.fn_SehreGoreMusteriler</code> Inline TVF'ini tamamlayınız.",
+    template: `CREATE OR ALTER FUNCTION dbo.fn_SehreGoreMusteriler (@Sehir NVARCHAR(50))
+{{b1}} {{b2}}
+AS
+{{b3}} (
+    SELECT MusteriID, Ad, Soyad, Bakiye
+    FROM dbo.Musteriler
+    WHERE Sehir = @Sehir {{b4}} Bakiye {{b5}} 0
+);
+GO
+
+SELECT * {{b6}} dbo.fn_SehreGoreMusteriler(N'Ordu');`,
+    blanks: {
+      b1: {
+        display: "RETURNS",
+        answers: ["RETURNS"],
+        hint: "Fonksiyon başlığında dönüş tipini bildirirken s'li RETURNS yazılır.",
+        level: "hard"
+      },
+      b2: {
+        display: "TABLE",
+        answers: ["TABLE"],
+        hint: "Inline TVF'te kolon listesi olmadan doğrudan TABLE döndürülür.",
+        level: "normal"
+      },
+      b3: {
+        display: "RETURN",
+        answers: ["RETURN"],
+        hint: "Inline TVF'te BEGIN...END yoktur; tek RETURN (SELECT ...) ifadesi kullanılır.",
+        level: "normal"
+      },
+      b4: {
+        display: "AND",
+        answers: ["AND"],
+        hint: "Hem şehir eşleşmeli hem bakiye 0'dan büyük olmalıdır.",
+        level: "normal"
+      },
+      b5: {
+        display: ">",
+        answers: [">"],
+        hint: "Bakiyesi sıfırdan kesin büyük müşteriler isteniyor.",
+        level: "hard"
+      },
+      b6: {
+        display: "FROM",
+        answers: ["FROM"],
+        hint: "Tablo döndüren fonksiyonlar (TVF) FROM sonrasında tablo gibi çağrılır.",
+        level: "normal"
+      }
+    }
+  },
+  {
+    id: "ORTA-6",
+    source: "orta-focus",
+    topic: "UDF",
+    topicLabel: "2 • UDF (Fonksiyonlar)",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 6 (UDF-3 Benzeri): Fiyat Aralığındaki Aktif Ürünler (ITVF)",
+    promptHtml:
+      "<code>@MinFiyat</code> ve <code>@MaxFiyat</code> aralığındaki aktif ürünleri tablo olarak döndüren <code>dbo.fn_FiyatAraligiUrunler</code> Inline TVF'ini tamamlayınız.",
+    template: `CREATE OR ALTER FUNCTION dbo.fn_FiyatAraligiUrunler (
+    @MinFiyat DECIMAL(10,2),
+    @MaxFiyat DECIMAL(10,2)
+)
+RETURNS {{b1}}
+AS
+{{b2}} (
+    SELECT UrunID, UrunAdi, BirimFiyat, StokMiktari
+    FROM dbo.Urunler
+    WHERE BirimFiyat {{b3}} @MinFiyat AND @MaxFiyat
+      {{b4}} AktifMi = {{b5}}
+);
+GO
+
+SELECT * {{b6}} dbo.fn_FiyatAraligiUrunler(2000, 20000);`,
+    blanks: {
+      b1: {
+        display: "TABLE",
+        answers: ["TABLE"],
+        hint: "Inline Table-Valued Function dönüş tipi TABLE'dır.",
+        level: "normal"
+      },
+      b2: {
+        display: "RETURN",
+        answers: ["RETURN"],
+        hint: "Inline TVF gövdesi tek bir RETURN (SELECT ...) ifadesidir.",
+        level: "normal"
+      },
+      b3: {
+        display: "BETWEEN",
+        answers: ["BETWEEN"],
+        hint: "İki sınır değeri (dahil) arasındaki aralığı ifade eden SQL operatörü.",
+        level: "normal"
+      },
+      b4: {
+        display: "AND",
+        answers: ["AND"],
+        hint: "Fiyat aralığına ek olarak ürünün aktif olması da zorunludur.",
+        level: "hard"
+      },
+      b5: {
+        display: "1",
+        answers: ["1"],
+        hint: "BIT tipinde aktif (true) değeri 1'dir.",
+        level: "hard"
+      },
+      b6: {
+        display: "FROM",
+        answers: ["FROM"],
+        hint: "TVF sonuç kümesi FROM yan tümcesinde tablo gibi kullanılır.",
+        level: "normal"
+      }
+    }
+  },
+  {
+    id: "ORTA-7",
+    source: "orta-focus",
+    topic: "UDF",
+    topicLabel: "2 • UDF (Fonksiyonlar)",
+    difficulty: "ORTA",
+    kind: "theory",
+    title: "Orta Odak 7 (UDF-4 Benzeri): Büyük Tabloda TVF Performans Seçimi",
+    promptHtml:
+      "Büyük tablolarda neden Multi-Statement TVF yerine Inline TVF tercih edildiğini özetleyen boşlukları doldurunuz.",
+    template: `• 100.000+ satırlı rapor sorgusunda {{b1}} kullanılmalıdır; çünkü tek bir {{b2}} ifadesi içerir ve SQL Server Query Optimizer sorguyu ana sorguyla birleştirip (inline edip) {{b3}} doğrudan kullanabilir.
+• {{b4}} ise BEGIN...END içinde bir {{b5}} (@Tablo) doldurur. Bu değişken için {{b6}} tutulmadığından motor satır sayısını yanlış tahmin eder ve kötü {{b7}} üretebilir.`,
+    blanks: {
+      b1: {
+        display: "Inline TVF",
+        answers: ["Inline TVF", "ITVF"],
+        hint: "Büyük tablolarda performans için her zaman tercih edilen TVF türü.",
+        level: "normal"
+      },
+      b2: {
+        display: "RETURN (SELECT ...)",
+        answers: ["RETURN (SELECT ...)", "RETURN (SELECT)", "SELECT"],
+        hint: "Inline TVF'in tek ifadelik yapısı.",
+        level: "hard"
+      },
+      b3: {
+        display: "indeksleri",
+        answers: ["indeksleri", "indeks", "index"],
+        hint: "Ana sorguyla birleştiği için tablonun mevcut hızlandırma yapılarını kullanır.",
+        level: "normal"
+      },
+      b4: {
+        display: "Multi-Statement TVF",
+        answers: ["Multi-Statement TVF", "MSTVF", "Multi Statement TVF"],
+        hint: "Tablo değişkeni dolduran çok satırlı TVF türü.",
+        level: "normal"
+      },
+      b5: {
+        display: "tablo değişkeni",
+        answers: ["tablo değişkeni", "tablo degiskeni", "@Tablo"],
+        hint: "Multi-Statement TVF içinde doldurulan bellek/geçici tablo değişkeni.",
+        level: "normal"
+      },
+      b6: {
+        display: "istatistik",
+        answers: ["istatistik", "statistics"],
+        hint: "Query Optimizer'ın doğru plan seçmek için ihtiyaç duyduğu veri dağılım bilgisi.",
+        level: "normal"
+      },
+      b7: {
+        display: "Execution Plan",
+        answers: ["Execution Plan", "yürütme planı"],
+        hint: "İstatistik eksikliğinden dolayı bozulan sorgu yürütme planı.",
+        level: "hard"
+      }
+    }
+  },
+  {
+    id: "ORTA-8",
+    source: "orta-focus",
+    topic: "IDX",
+    topicLabel: "3 • Index Mimarisi",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 8 (IDX-3 Benzeri): Musteriler Tablosu Covering Index",
+    promptHtml:
+      "<code>dbo.Musteriler</code> tablosunda şehre göre bakiye sorgulayan aşağıdaki sorguda Key Lookup maliyetini sıfırlayacak Covering Index'i tamamlayınız.",
+    template: `-- İlgili sorgu (MusteriID PK/Clustered olduğu için zaten yaprak seviyesinde bulunur!):
+SELECT MusteriID, Ad, Soyad, Bakiye
+FROM dbo.Musteriler
+WHERE Sehir = N'Ordu';
+
+-- Covering Index:
+CREATE {{b1}} INDEX IX_Musteriler_Sehir_Covering
+{{b2}} dbo.Musteriler ({{b3}} {{b4}})
+{{b5}} ({{b6}});
+GO`,
+    blanks: {
+      b1: {
+        display: "NONCLUSTERED",
+        answers: ["NONCLUSTERED"],
+        hint: "Tabloda PK zaten Clustered Index olduğu için yeni indeks Non-Clustered kurulur.",
+        level: "normal"
+      },
+      b2: {
+        display: "ON",
+        answers: ["ON"],
+        hint: "İndeksin kurulacağı tabloyu belirten anahtar kelime.",
+        level: "hard"
+      },
+      b3: {
+        display: "Sehir",
+        answers: ["Sehir"],
+        hint: "WHERE şartında aranan kolon indeksin anahtar (key) kolonu olur.",
+        level: "normal"
+      },
+      b4: {
+        display: "ASC",
+        answers: ["ASC"],
+        hint: "Varsayılan artan sıralama yönü.",
+        level: "hard"
+      },
+      b5: {
+        display: "INCLUDE",
+        answers: ["INCLUDE"],
+        hint: "Sadece SELECT'te okunan kolonları yaprak seviyesine ekleyip Key Lookup'ı sıfırlar.",
+        level: "normal"
+      },
+      b6: {
+        display: "Ad, Soyad, Bakiye",
+        answers: ["Ad, Soyad, Bakiye", "Ad,Soyad,Bakiye"],
+        hint: "MusteriID PK olduğu için hariç bırakılır; SELECT'teki diğer 3 kolon INCLUDE edilir.",
+        level: "normal"
+      }
+    }
+  },
+  {
+    id: "ORTA-9",
+    source: "orta-focus",
+    topic: "IDX",
+    topicLabel: "3 • Index Mimarisi",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 9 (IDX-3 Benzeri): SiparisDetay Tablosu Covering Index",
+    promptHtml:
+      "20.000 satırlı <code>dbo.SiparisDetay</code> tablosunda ürüne göre satışları çeken sorgu için Key Lookup yapmayan Covering Index'i tamamlayınız.",
+    template: `-- İlgili sorgu (DetayID PK olduğu için otomatik yaprakta bulunur):
+SELECT DetayID, SiparisID, Adet, BirimFiyat
+FROM dbo.SiparisDetay
+WHERE UrunID = 1;
+
+-- Covering Index:
+CREATE {{b1}} INDEX IX_SiparisDetay_Urun_Covering
+ON dbo.SiparisDetay ({{b2}} ASC)
+{{b3}} ({{b4}}, {{b5}}, {{b6}});
+GO`,
+    blanks: {
+      b1: {
+        display: "NONCLUSTERED",
+        answers: ["NONCLUSTERED"],
+        hint: "İkincil fihrist indeksleri Non-Clustered olarak tanımlanır.",
+        level: "normal"
+      },
+      b2: {
+        display: "UrunID",
+        answers: ["UrunID"],
+        hint: "WHERE şartında filtrelenen anahtar kolon.",
+        level: "normal"
+      },
+      b3: {
+        display: "INCLUDE",
+        answers: ["INCLUDE"],
+        hint: "Eksik kolonları yaprağa ekleyerek Clustered Index'e geri dönüşü (Key Lookup) sıfırlar.",
+        level: "normal"
+      },
+      b4: {
+        display: "SiparisID",
+        answers: ["SiparisID"],
+        hint: "SELECT listesinde olup WHERE'de olmayan ilk kolon.",
+        level: "normal"
+      },
+      b5: {
+        display: "Adet",
+        answers: ["Adet"],
+        hint: "SELECT listesindeki miktar kolonu.",
+        level: "hard"
+      },
+      b6: {
+        display: "BirimFiyat",
+        answers: ["BirimFiyat"],
+        hint: "SELECT listesindeki fiyat kolonu.",
+        level: "hard"
+      }
+    }
+  },
+  {
+    id: "ORTA-10",
+    source: "orta-focus",
+    topic: "IDX",
+    topicLabel: "3 • Index Mimarisi",
+    difficulty: "ORTA",
+    kind: "theory",
+    title: "Orta Odak 10 (IDX-4 Benzeri): Siparisler Bileşik İndeksinde En Sol Kolon",
+    promptHtml:
+      "<code>CREATE INDEX IX_Siparis_Musteri_Tarih ON dbo.Siparisler (MusteriID, SiparisTarihi);</code> indeksinde yalnızca tarihe göre filtreleme yapılmasının sonucunu doldurunuz.",
+    template: `{{b1}} Kuralı (Left-Most Prefix Rule): Bu B-Tree ağacı önce {{b2}}'ye, aynı müşteri içinde ise {{b3}}'ne göre sıralıdır. WHERE SiparisTarihi >= '2026-01-01' sorgusunda ilk kolon filtrede olmadığı için motor {{b4}} yapamaz ve tüm yaprak sayfaları baştan sona taramak ({{b5}}) zorunda kalır. Filtreye {{b2}} eklenirse doğrudan {{b4}} çalışır.`,
+    blanks: {
+      b1: {
+        display: "En Sol Kolon",
+        answers: ["En Sol Kolon", "En Sol Kolon Kuralı", "Left-Most Prefix"],
+        hint: "Bileşik indekste ilk kolondan başlamadan Seek yapılamayacağını söyleyen kural.",
+        level: "normal"
+      },
+      b2: {
+        display: "MusteriID",
+        answers: ["MusteriID"],
+        hint: "IX_Siparis_Musteri_Tarih (MusteriID, SiparisTarihi) indeksindeki ilk (en sol) kolon.",
+        level: "normal"
+      },
+      b3: {
+        display: "SiparisTarihi",
+        answers: ["SiparisTarihi"],
+        hint: "Aynı müşterinin siparişlerini kendi içinde sıralayan ikinci kolon.",
+        level: "hard"
+      },
+      b4: {
+        display: "Index Seek",
+        answers: ["Index Seek"],
+        hint: "B-Tree ağacında doğrudan hedefe atlayan hızlı arama operatörü.",
+        level: "normal"
+      },
+      b5: {
+        display: "Index Scan",
+        answers: ["Index Scan"],
+        hint: "Tüm indeks yaprak sayfalarının okunmasıyla sonuçlanan yavaş tarama.",
+        level: "normal"
+      }
+    }
+  },
+  {
+    id: "ORTA-11",
+    source: "orta-focus",
+    topic: "TRG",
+    topicLabel: "4 • Triggers",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 11 (TRG-3 Benzeri): Musteri Bakiye Değişim Logu (AFTER UPDATE)",
+    promptHtml:
+      "<code>dbo.Musteriler</code> tablosunda yalnızca <code>Bakiye</code> gerçekten değiştiğinde eski/yeni bakiyeyi ve kullanıcıyı <code>dbo.MusteriBakiyeLog</code> tablosuna yazan tetikleyiciyi tamamlayınız.",
+    template: `CREATE OR ALTER TRIGGER dbo.trg_MusteriBakiyeDenetim
+ON dbo.Musteriler
+{{b1}}
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF {{b2}}(Bakiye)
+    BEGIN
+        INSERT INTO dbo.MusteriBakiyeLog (MusteriID, EskiBakiye, YeniBakiye, DegistirenKullanici)
+        SELECT i.MusteriID, {{b3}}, {{b4}}, {{b5}}
+        FROM {{b6}} i
+        INNER JOIN {{b7}} d ON i.MusteriID = d.MusteriID
+        WHERE i.Bakiye {{b8}} d.Bakiye;
+    END;
+END;
+GO`,
+    blanks: {
+      b1: {
+        display: "AFTER UPDATE",
+        answers: ["AFTER UPDATE", "FOR UPDATE"],
+        hint: "Bakiye güncellemesi tamamlandıktan sonra log yazan tetikleyici tanımı.",
+        level: "normal"
+      },
+      b2: {
+        display: "UPDATE",
+        answers: ["UPDATE"],
+        hint: "Sorguda Bakiye kolonuna dokunulup dokunulmadığını kontrol eder.",
+        level: "normal"
+      },
+      b3: {
+        display: "d.Bakiye",
+        answers: ["d.Bakiye"],
+        hint: "Eski bakiye DELETED (d) sanal tablosundadır.",
+        level: "normal"
+      },
+      b4: {
+        display: "i.Bakiye",
+        answers: ["i.Bakiye"],
+        hint: "Yeni bakiye INSERTED (i) sanal tablosundadır.",
+        level: "normal"
+      },
+      b5: {
+        display: "SUSER_SNAME()",
+        answers: ["SUSER_SNAME()", "SYSTEM_USER"],
+        hint: "Değişikliği yapan SQL Server kullanıcı adını döndürür.",
+        level: "normal"
+      },
+      b6: {
+        display: "INSERTED",
+        answers: ["INSERTED"],
+        hint: "UPDATE sonrası yeni satır değerlerini tutan tablo.",
+        level: "hard"
+      },
+      b7: {
+        display: "DELETED",
+        answers: ["DELETED"],
+        hint: "UPDATE öncesi eski satır değerlerini tutan tablo.",
+        level: "hard"
+      },
+      b8: {
+        display: "<>",
+        answers: ["<>", "!="],
+        hint: "Aynı bakiyeyle yapılan gereksiz UPDATE'leri filtreler.",
+        level: "normal"
+      }
+    }
+  },
+  {
+    id: "ORTA-12",
+    source: "orta-focus",
+    topic: "TRG",
+    topicLabel: "4 • Triggers",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 12 (TRG-3 Benzeri): Sipariş Durum Logu (AFTER UPDATE)",
+    promptHtml:
+      "<code>dbo.Siparisler</code> tablosunda <code>Durum</code> kolonu gerçekten değiştiğinde eski/yeni durumu <code>dbo.SiparisDurumLog</code> tablosuna kaydeden tetikleyiciyi tamamlayınız.",
+    template: `CREATE OR ALTER TRIGGER dbo.trg_SiparisDurumDenetim
+ON dbo.Siparisler
+AFTER {{b1}}
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF {{b2}}(Durum)
+    BEGIN
+        INSERT INTO dbo.SiparisDurumLog (SiparisID, EskiDurum, YeniDurum, DegistirenKullanici)
+        SELECT i.SiparisID, {{b3}}, {{b4}}, {{b5}}
+        FROM INSERTED i
+        {{b6}} DELETED d ON i.SiparisID = d.SiparisID
+        WHERE i.Durum {{b7}} d.Durum;
+    END;
+END;
+GO`,
+    blanks: {
+      b1: {
+        display: "UPDATE",
+        answers: ["UPDATE"],
+        hint: "Durum değişikliği bir güncelleme işlemidir.",
+        level: "normal"
+      },
+      b2: {
+        display: "UPDATE",
+        answers: ["UPDATE"],
+        hint: "IF UPDATE(Durum) bloğu sadece Durum kolonu güncellendiğinde çalışır.",
+        level: "normal"
+      },
+      b3: {
+        display: "d.Durum",
+        answers: ["d.Durum"],
+        hint: "Güncelleme öncesi eski durum DELETED (d) tablosundadır.",
+        level: "normal"
+      },
+      b4: {
+        display: "i.Durum",
+        answers: ["i.Durum"],
+        hint: "Güncelleme sonrası yeni durum INSERTED (i) tablosundadır.",
+        level: "normal"
+      },
+      b5: {
+        display: "SUSER_SNAME()",
+        answers: ["SUSER_SNAME()", "SYSTEM_USER"],
+        hint: "İşlemi gerçekleştiren kullanıcıyı verir.",
+        level: "hard"
+      },
+      b6: {
+        display: "INNER JOIN",
+        answers: ["INNER JOIN", "JOIN"],
+        hint: "Toplu güncellemelerde her siparişin eski ve yeni satırını Set-Based eşleştirir.",
+        level: "normal"
+      },
+      b7: {
+        display: "<>",
+        answers: ["<>", "!="],
+        hint: "Eski ve yeni durum birbirinden farklıysa log kaydı atılır.",
+        level: "normal"
+      }
+    }
+  },
+  {
+    id: "ORTA-13",
+    source: "orta-focus",
+    topic: "TRG",
+    topicLabel: "4 • Triggers",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 13 (TRG-4 Benzeri): Sipariş Soft-Delete (INSTEAD OF DELETE)",
+    promptHtml:
+      "<code>dbo.Siparisler</code> tablosundan fiziksel silme yapıldığında kaydı silmeyip <code>Durum = N'İptal'</code> olarak güncelleyen Soft-Delete tetikleyicisini tamamlayınız.",
+    template: `CREATE OR ALTER TRIGGER dbo.trg_SiparisSoftDelete
+{{b1}} dbo.Siparisler
+{{b2}}
+AS
+BEGIN
+    SET NOCOUNT ON;
+    {{b3}} s
+    SET s.Durum = {{b4}}
+    FROM dbo.Siparisler s
+    {{b5}} {{b6}} d ON s.SiparisID = d.SiparisID;
+END;
+GO`,
+    blanks: {
+      b1: {
+        display: "ON",
+        answers: ["ON"],
+        hint: "Trigger'ın tanımlandığı tabloyu belirten anahtar kelime.",
+        level: "hard"
+      },
+      b2: {
+        display: "INSTEAD OF DELETE",
+        answers: ["INSTEAD OF DELETE"],
+        hint: "Fiziksel silmeyi engelleyip yerine UPDATE çalıştırmak için kullanılır.",
+        level: "normal"
+      },
+      b3: {
+        display: "UPDATE",
+        answers: ["UPDATE"],
+        hint: "Silme yerine siparişin durumunu günceller.",
+        level: "normal"
+      },
+      b4: {
+        display: "N'İptal'",
+        answers: ["N'İptal'", "N'Iptal'"],
+        hint: "Siparişin pasife/iptale alındığını gösteren Türkçe NVARCHAR değer.",
+        level: "normal"
+      },
+      b5: {
+        display: "INNER JOIN",
+        answers: ["INNER JOIN", "JOIN"],
+        hint: "Tek seferde birden fazla sipariş silinse de hepsini yakalayan Set-Based eşleştirme.",
+        level: "normal"
+      },
+      b6: {
+        display: "DELETED",
+        answers: ["DELETED"],
+        hint: "DELETE komutunda silinmek istenen satırlar DELETED tablosunda bekler.",
+        level: "normal"
+      }
+    }
+  },
+  {
+    id: "ORTA-14",
+    source: "orta-focus",
+    topic: "TRN",
+    topicLabel: "5 • Transaction",
+    difficulty: "ORTA",
+    kind: "theory",
+    title: "Orta Odak 14 (TRN-3 Benzeri): Bakiye Transferinde Dirty Read Senaryosu",
+    promptHtml:
+      "Eşzamanlı bakiye raporlama sırasında yaşanan <strong>Dirty Read</strong> senaryosundaki boşlukları doldurunuz.",
+    template: `Bir işlem Ali'nin bakiyesinden 5.000 ₺ düşüp henüz {{b1}} etmeden önce, başka bir rapor sorgusu {{b2}} ({{b3}}) kullandığı için bu geçici bakiyeyi okur. Bu anomaliye {{b4}} denir. İlk işlem bir hata nedeniyle {{b5}} yaparsa rapor gerçekte hiç olmamış bir bakiyeyi göstermiş olur; bu yüzden finansal ekranlarda {{b6}} kullanılmamalıdır.`,
+    blanks: {
+      b1: {
+        display: "COMMIT",
+        answers: ["COMMIT"],
+        hint: "Değişikliği kalıcı olarak onaylayan transaction komutu.",
+        level: "normal"
+      },
+      b2: {
+        display: "READ UNCOMMITTED",
+        answers: ["READ UNCOMMITTED"],
+        hint: "Onaylanmamış veriyi okumaya izin veren izolasyon seviyesi.",
+        level: "normal"
+      },
+      b3: {
+        display: "WITH (NOLOCK)",
+        answers: ["WITH (NOLOCK)", "NOLOCK", "WITH(NOLOCK)"],
+        hint: "Sorgu içinde kilitleri yok sayan tablo ipucu.",
+        level: "normal"
+      },
+      b4: {
+        display: "Dirty Read",
+        answers: ["Dirty Read", "Kirli Okuma"],
+        hint: "Henüz onaylanmamış geçici veriyi okuma anomalisi.",
+        level: "normal"
+      },
+      b5: {
+        display: "ROLLBACK",
+        answers: ["ROLLBACK"],
+        hint: "İlk işlemi iptal edip bakiyeyi eski haline döndüren komut.",
+        level: "normal"
+      },
+      b6: {
+        display: "NOLOCK",
+        answers: ["NOLOCK", "WITH (NOLOCK)"],
+        hint: "Finansal ve muhasebe sorgularında tehlikeli olan tablo ipucu.",
+        level: "hard"
+      }
+    }
+  },
+  {
+    id: "ORTA-15",
+    source: "orta-focus",
+    topic: "TRN",
+    topicLabel: "5 • Transaction",
+    difficulty: "ORTA",
+    kind: "code",
+    title: "Orta Odak 15 (TRN-4 Benzeri): İç İçe Transaction ve @@TRANCOUNT İzleme",
+    promptHtml:
+      "İç içe (Nested) 2 transaction başlatıldığında içteki <code>COMMIT</code> ve dıştaki <code>ROLLBACK</code> sonrasında <code>@@TRANCOUNT</code> değerlerini doldurunuz.",
+    template: `{{b1}};                    -- @@TRANCOUNT = 1
+INSERT INTO dbo.Kategoriler (KategoriAdi) VALUES (N'Dış Kategori');
+
+    {{b2}};                -- @@TRANCOUNT = 2
+    INSERT INTO dbo.Kategoriler (KategoriAdi) VALUES (N'İç Kategori');
+    {{b3}};             -- Sadece sayacı düşürür: @@TRANCOUNT = {{b4}}
+
+{{b5}};                 -- Tüm ağacı iptal eder: @@TRANCOUNT = {{b6}}
+SELECT {{b7}} AS SonTranCount;`,
+    blanks: {
+      b1: {
+        display: "BEGIN TRANSACTION",
+        answers: ["BEGIN TRANSACTION", "BEGIN TRAN"],
+        hint: "Dıştaki transaction'ı başlatır (sayaç 0 -> 1).",
+        level: "normal"
+      },
+      b2: {
+        display: "BEGIN TRANSACTION",
+        answers: ["BEGIN TRANSACTION", "BEGIN TRAN"],
+        hint: "İçteki ikinci transaction'ı başlatır (sayaç 1 -> 2).",
+        level: "hard"
+      },
+      b3: {
+        display: "COMMIT TRANSACTION",
+        answers: ["COMMIT TRANSACTION", "COMMIT TRAN", "COMMIT"],
+        hint: "İçteki onay sadece sayacı 2'den 1'e indirir, veriyi diske mühürlemez.",
+        level: "normal"
+      },
+      b4: {
+        display: "1",
+        answers: ["1"],
+        hint: "İçteki COMMIT sonrası sayaç 2 - 1 = 1 olur.",
+        level: "normal"
+      },
+      b5: {
+        display: "ROLLBACK TRANSACTION",
+        answers: ["ROLLBACK TRANSACTION", "ROLLBACK TRAN", "ROLLBACK"],
+        hint: "En dıştaki geri alma içteki COMMIT edilmiş ekleme dahil HER ŞEYİ siler.",
+        level: "normal"
+      },
+      b6: {
+        display: "0",
+        answers: ["0"],
+        hint: "ROLLBACK sonrası açık transaction sayısı tek seferde 0'a sıfırlanır.",
+        level: "normal"
+      },
+      b7: {
+        display: "@@TRANCOUNT",
+        answers: ["@@TRANCOUNT"],
+        hint: "Aktif iç içe transaction sayısını döndüren sistem değişkeni.",
         level: "normal"
       }
     }
