@@ -60,39 +60,44 @@
       <div class="pdf-layout">
         <aside class="pdf-sidebar" id="pdfSidebar">
           <div class="sidebar-card">
-            <h2 class="sidebar-title">Bölümler</h2>
-            <nav class="section-nav" id="sectionNav"></nav>
+            <button type="button" class="btn btn-outline btn-sm mobile-only-toggle" id="mobileSidebarToggle" aria-expanded="false">
+              Bölümler &amp; Filtreler ▾
+            </button>
+            <div class="sidebar-body" id="mobileSidebarBody">
+              <h2 class="sidebar-title">Bölümler</h2>
+              <nav class="section-nav" id="sectionNav"></nav>
 
-            <div class="sidebar-divider"></div>
+              <div class="sidebar-divider"></div>
 
-            <label class="sidebar-label" for="pdfSearchInput">Soru Ara</label>
-            <input
-              type="search"
-              id="pdfSearchInput"
-              class="text-input"
-              placeholder="Ör: OUTPUT, INCLUDE, DEADLOCK..."
-            />
+              <label class="sidebar-label" for="pdfSearchInput">Soru Ara</label>
+              <input
+                type="search"
+                id="pdfSearchInput"
+                class="text-input"
+                placeholder="Ör: OUTPUT, INCLUDE, DEADLOCK..."
+              />
 
-            <div class="sidebar-label mt-12">Zorluk Filtresi</div>
-            <div class="chip-group" id="pdfDiffFilter">
-              <button class="chip is-active" data-diff="ALL">Tümü</button>
-              <button class="chip" data-diff="KOLAY">Kolay</button>
-              <button class="chip" data-diff="ORTA">Orta</button>
-              <button class="chip" data-diff="ZOR">Zor</button>
-            </div>
+              <div class="sidebar-label mt-12">Zorluk Filtresi</div>
+              <div class="chip-group" id="pdfDiffFilter">
+                <button class="chip is-active" data-diff="ALL">Tümü</button>
+                <button class="chip" data-diff="KOLAY">Kolay</button>
+                <button class="chip" data-diff="ORTA">Orta</button>
+                <button class="chip" data-diff="ZOR">Zor</button>
+              </div>
 
-            <div class="sidebar-divider"></div>
+              <div class="sidebar-divider"></div>
 
-            <div class="sidebar-btn-stack">
-              <button class="btn btn-secondary btn-sm" id="expandAllSolutionsBtn">
-                Tüm Çözümleri Aç
-              </button>
-              <button class="btn btn-outline btn-sm" id="collapseAllSolutionsBtn">
-                Tüm Çözümleri Gizle
-              </button>
-              <button class="btn btn-ghost-danger btn-sm" id="resetProgressBtn">
-                İlerlemeyi Sıfırla
-              </button>
+              <div class="sidebar-btn-stack">
+                <button class="btn btn-secondary btn-sm" id="expandAllSolutionsBtn">
+                  Tüm Çözümleri Aç
+                </button>
+                <button class="btn btn-outline btn-sm" id="collapseAllSolutionsBtn">
+                  Tüm Çözümleri Gizle
+                </button>
+                <button class="btn btn-ghost-danger btn-sm" id="resetProgressBtn">
+                  İlerlemeyi Sıfırla
+                </button>
+              </div>
             </div>
           </div>
         </aside>
@@ -131,7 +136,11 @@
           </div>
         </div>
 
-        <div class="toolbar-row mt-10">
+        <button type="button" class="btn btn-outline btn-sm mobile-only-toggle mt-10" id="mobilePracticeFiltersToggle" aria-expanded="false">
+          Konu &amp; Zorluk Filtreleri ▾
+        </button>
+
+        <div class="toolbar-row toolbar-secondary-row mt-10" id="practiceSecondaryRow">
           <div class="chip-group" id="practiceTopicFilter">
             <button class="chip is-active" data-topic="ALL">Tüm Konular</button>
             <button class="chip" data-topic="SETUP">0 • Kurulum</button>

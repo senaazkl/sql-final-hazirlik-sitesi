@@ -513,7 +513,7 @@
           )}" data-ex="${escapeHtml(exercise.id)}">Bu Soruyu Temizle</button>
         </div>`
       : `<div class="blank-footer">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div class="blank-actions">
             <button type="button" class="btn btn-success btn-sm" data-action="check-blank" data-ctx="${escapeHtml(
               ctxKey
             )}" data-ex="${escapeHtml(exercise.id)}" data-density="${escapeHtml(density)}">Kontrol Et</button>
@@ -656,10 +656,12 @@
         summaryHtml = `
           <div class="summary-callout">
             <h3>${escapeHtml(sec.summaryTitle)}</h3>
-            <table class="comparison-table">
-              <thead><tr>${ths}</tr></thead>
-              <tbody>${trs}</tbody>
-            </table>
+            <div class="table-scroll">
+              <table class="comparison-table">
+                <thead><tr>${ths}</tr></thead>
+                <tbody>${trs}</tbody>
+              </table>
+            </div>
           </div>`;
       } else if (sec.summaryBullets) {
         summaryHtml = `
@@ -1537,6 +1539,34 @@
     document.getElementById("schemaDrawerClose").addEventListener("click", () => toggleSchemaDrawer(false));
     document.getElementById("schemaBackdrop").addEventListener("click", () => toggleSchemaDrawer(false));
 
+    // Mobil açılır/kapanır bölümler ve filtreler
+    const mobSidebarBtn = document.getElementById("mobileSidebarToggle");
+    const mobSidebarBody = document.getElementById("mobileSidebarBody");
+    if (mobSidebarBtn && mobSidebarBody) {
+      mobSidebarBtn.addEventListener("click", () => {
+        const open = mobSidebarBody.classList.toggle("is-open");
+        mobSidebarBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        mobSidebarBtn.textContent = open ? "Bölümler & Filtreler ▴" : "Bölümler & Filtreler ▾";
+      });
+      mobSidebarBody.addEventListener("click", (e) => {
+        if (window.innerWidth <= 980 && e.target.closest(".section-nav-link")) {
+          mobSidebarBody.classList.remove("is-open");
+          mobSidebarBtn.setAttribute("aria-expanded", "false");
+          mobSidebarBtn.textContent = "Bölümler & Filtreler ▾";
+        }
+      });
+    }
+
+    const mobPracBtn = document.getElementById("mobilePracticeFiltersToggle");
+    const mobPracRow = document.getElementById("practiceSecondaryRow");
+    if (mobPracBtn && mobPracRow) {
+      mobPracBtn.addEventListener("click", () => {
+        const open = mobPracRow.classList.toggle("is-open");
+        mobPracBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        mobPracBtn.textContent = open ? "Konu & Zorluk Filtreleri ▴" : "Konu & Zorluk Filtreleri ▾";
+      });
+    }
+
     // PDF Sidebar arama ve filtre
     document.getElementById("pdfSearchInput").addEventListener("input", (e) => {
       state.pdfSearch = e.target.value;
@@ -1926,17 +1956,20 @@
       if (act === "practice-prev") {
         state.practiceIndex = Math.max(0, state.practiceIndex - 1);
         renderPracticeView();
+        scrollActivePaletteDot();
         return;
       }
       if (act === "practice-next") {
         const len = getFilteredPracticeExercises().length;
         state.practiceIndex = Math.min(len - 1, state.practiceIndex + 1);
         renderPracticeView();
+        scrollActivePaletteDot();
         return;
       }
       if (act === "practice-jump") {
         state.practiceIndex = Number(btn.dataset.index);
         renderPracticeView();
+        scrollActivePaletteDot();
         return;
       }
 
@@ -1944,19 +1977,30 @@
       if (act === "exam-prev") {
         state.exam.currentIndex = Math.max(0, state.exam.currentIndex - 1);
         renderExamView();
+        scrollActivePaletteDot();
         return;
       }
       if (act === "exam-next") {
         state.exam.currentIndex = Math.min(state.exam.exercises.length - 1, state.exam.currentIndex + 1);
         renderExamView();
+        scrollActivePaletteDot();
         return;
       }
       if (act === "exam-jump") {
         state.exam.currentIndex = Number(btn.dataset.index);
         renderExamView();
+        scrollActivePaletteDot();
         return;
       }
     });
+  }
+
+  function scrollActivePaletteDot() {
+    const strip = document.querySelector(".view.is-active .palette-strip");
+    const active = strip && strip.querySelector(".pal-dot.is-current");
+    if (strip && active && strip.scrollWidth > strip.clientWidth) {
+      active.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
   }
 
   /* ---------------- Başlat ---------------- */
